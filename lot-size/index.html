@@ -1,0 +1,1649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+  <meta name="description" content="Professional Forex position size calculator with real-time analytics for 100+ instruments">
+  <meta name="theme-color" content="#0A0E17">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Pro Lot Calc">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <title>Pro Lot Calculator | Professional Trader Toolkit</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg-primary: #0A0E17;
+      --bg-secondary: #111827;
+      --bg-card: #1A1F2E;
+      --bg-input: #0F141F;
+      --border: #2D3343;
+      --border-light: #374151;
+      --text-primary: #FFFFFF;
+      --text-secondary: #9CA3AF;
+      --text-muted: #6B7280;
+      --accent-blue: #3B82F6;
+      --accent-blue-dark: #2563EB;
+      --accent-green: #10B981;
+      --accent-red: #EF4444;
+      --accent-orange: #F59E0B;
+      --accent-purple: #8B5CF6;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,0.3);
+      --shadow-md: 0 4px 12px rgba(0,0,0,0.4);
+      --shadow-lg: 0 8px 24px rgba(0,0,0,0.5);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', system-ui, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+      max-width: 90%;
+    }
+
+    .toast {
+      background: #1F2937;
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow-lg);
+      pointer-events: auto;
+      min-width: 260px;
+      border-left: 3px solid;
+      animation: slideIn 0.3s ease;
+    }
+
+    @keyframes slideIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .toast-success { border-left-color: var(--accent-green); }
+    .toast-error { border-left-color: var(--accent-red); }
+    .toast-info { border-left-color: var(--accent-blue); }
+    .toast-warning { border-left-color: var(--accent-orange); }
+
+    .toast-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 16px;
+      padding: 0 4px;
+    }
+
+    .install-banner {
+      background: linear-gradient(135deg, #1E3A5F 0%, #0F2B42 100%);
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(59,130,246,0.3);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      animation: slideDown 0.3s ease;
+    }
+
+    @keyframes slideDown {
+      from { transform: translateY(-100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+
+    .install-content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .install-text { flex: 1; }
+    .install-text strong { display: block; font-size: 14px; }
+    .install-text span { font-size: 12px; color: #9CA3AF; }
+
+    .install-action {
+      background: var(--accent-blue);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 20px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .install-action:hover { background: var(--accent-blue-dark); }
+
+    .install-close {
+      background: rgba(255,255,255,0.1);
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 14px;
+      color: white;
+      cursor: pointer;
+    }
+
+    .top-nav {
+      position: sticky;
+      top: 0;
+      z-index: 99;
+      background: rgba(10, 14, 23, 0.95);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 20px;
+      font-weight: 700;
+    }
+
+    .brand-highlight { color: var(--accent-blue); }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-secondary);
+      padding: 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .icon-btn:hover { background: var(--bg-secondary); }
+
+    .install-btn-nav {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      border: none;
+      color: white;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+      margin-right: 8px;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.3);
+    }
+
+    .install-btn-nav:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+    }
+
+    .install-btn-nav.installed {
+      background: var(--bg-secondary);
+      color: var(--text-muted);
+      box-shadow: none;
+      cursor: default;
+      pointer-events: none;
+      border: 1px solid var(--border);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .install-guide-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .install-guide-content {
+      background: var(--bg-card);
+      border-radius: 24px;
+      padding: 24px;
+      max-width: 400px;
+      width: 100%;
+      border: 1px solid var(--border);
+    }
+
+    .install-guide-content h3 {
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .install-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      background: var(--bg-input);
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .install-step-number {
+      width: 28px;
+      height: 28px;
+      background: var(--accent-blue);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .install-step-text {
+      flex: 1;
+      font-size: 13px;
+    }
+
+    .close-guide-btn {
+      width: 100%;
+      padding: 12px;
+      background: var(--accent-blue);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 16px;
+    }
+
+    .main-scroll {
+      flex: 1;
+      padding: 16px;
+      max-width: 600px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .hero-section {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .hero-section h1 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #3B82F6, #8B5CF6);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-subtitle {
+      color: var(--text-secondary);
+      font-size: 14px;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .card-step {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-blue);
+      background: rgba(59, 130, 246, 0.15);
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .card-header h3 { flex: 1; font-size: 16px; font-weight: 600; }
+
+    .form-group { margin-bottom: 16px; }
+    
+    .form-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+    }
+
+    .label-hint { font-size: 11px; color: var(--text-muted); }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 12px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text-primary);
+      font-size: 14px;
+      transition: all 0.2s;
+      outline: none;
+    }
+
+    .form-input:focus, .form-select:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.2);
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-currency, .input-prefix {
+      position: absolute;
+      left: 12px;
+      color: var(--text-muted);
+    }
+
+    .input-wrapper .form-input { padding-left: 28px; }
+    
+    .input-suffix {
+      position: absolute;
+      right: 12px;
+      color: var(--text-muted);
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .optional { font-size: 11px; color: var(--text-muted); }
+
+    .quick-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .quick-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .quick-btn:hover {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: white;
+    }
+
+    .risk-mode-selector {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .risk-mode-btn {
+      flex: 1;
+      padding: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text-secondary);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .risk-mode-btn.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: white;
+    }
+
+    .risk-selector {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .risk-preset {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      padding: 8px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s;
+      color: var(--text-secondary);
+    }
+
+    .risk-preset:hover {
+      background: var(--bg-secondary);
+      border-color: var(--border-light);
+    }
+
+    .risk-preset.active {
+      background: var(--accent-blue);
+      border-color: var(--accent-blue);
+      color: white;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 14px;
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-blue-dark));
+      border: none;
+      border-radius: 14px;
+      color: white;
+      font-size: 16px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .btn-secondary {
+      flex: 1;
+      padding: 10px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-secondary);
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    .btn-whatsapp {
+      flex: 1;
+      padding: 10px;
+      background: rgba(37, 211, 102, 0.15);
+      border: 1px solid #25D366;
+      border-radius: 12px;
+      color: #25D366;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+
+    .btn-whatsapp:hover {
+      background: rgba(37, 211, 102, 0.25);
+    }
+
+    .btn-clear {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--accent-red);
+      color: #F87171;
+    }
+
+    .btn-text {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .btn-text:hover {
+      color: var(--accent-red);
+      background: rgba(239, 68, 68, 0.1);
+    }
+
+    .action-buttons {
+      display: flex;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 8px;
+    }
+
+    .results-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .result-item {
+      background: var(--bg-input);
+      border-radius: 14px;
+      padding: 12px;
+      text-align: center;
+    }
+
+    .result-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .result-value {
+      font-size: 20px;
+      font-weight: 700;
+      display: block;
+    }
+
+    .result-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      display: block;
+      margin-top: 4px;
+    }
+
+    .analysis-container {
+      background: var(--bg-input);
+      border-radius: 14px;
+      padding: 12px;
+      margin: 12px 0;
+    }
+
+    .score-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .score-strong { background: rgba(16, 185, 129, 0.2); color: #10B981; }
+    .score-good { background: rgba(59, 130, 246, 0.2); color: #3B82F6; }
+    .score-risky { background: rgba(245, 158, 11, 0.2); color: #F59E0B; }
+
+    .metric-row {
+      padding: 8px;
+      font-size: 13px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .metric-row:last-child { border-bottom: none; }
+
+    .journal-list {
+      max-height: 400px;
+      overflow-y: auto;
+    }
+
+    .empty-journal {
+      text-align: center;
+      padding: 40px;
+      color: var(--text-muted);
+    }
+
+    .journal-entry {
+      background: var(--bg-input);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .journal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .journal-pair { font-weight: 600; color: var(--accent-blue); }
+    .journal-date { font-size: 10px; color: var(--text-muted); }
+    
+    .journal-details {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin: 8px 0;
+    }
+    
+    .journal-note {
+      font-size: 12px;
+      background: var(--bg-card);
+      padding: 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .journal-note:hover { background: var(--bg-secondary); }
+
+    .delete-entry {
+      background: rgba(239, 68, 68, 0.15);
+      border: none;
+      padding: 4px 10px;
+      border-radius: 8px;
+      color: #F87171;
+      cursor: pointer;
+      font-size: 11px;
+      transition: all 0.2s;
+    }
+
+    .delete-entry:hover { background: rgba(239, 68, 68, 0.25); }
+
+    .footer {
+      margin-top: 20px;
+      padding: 16px;
+      text-align: center;
+      border-top: 1px solid var(--border);
+    }
+
+    .risk-warning {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .copyright { font-size: 10px; color: var(--text-muted); }
+
+    @media (max-width: 480px) {
+      .main-scroll { padding: 12px; }
+      .card { padding: 16px; }
+      .result-value { font-size: 16px; }
+      .results-grid { gap: 8px; }
+      .button-group { flex-direction: column; }
+      .action-buttons { flex-direction: column; }
+      .action-buttons .btn-secondary,
+      .action-buttons .btn-whatsapp { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <script>
+  // Register Service Worker for PWA functionality
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('/sw.js')
+        .then((registration) => {
+          console.log('[PWA] Service Worker registered:', registration.scope);
+          
+          // Check for updates
+          registration.addEventListener('updatefound', () => {
+            const newWorker = registration.installing;
+            console.log('[PWA] New Service Worker found');
+            
+            newWorker.addEventListener('statechange', () => {
+              if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+                console.log('[PWA] Update available - refresh to update');
+                // Optional: show update notification to user
+                if (typeof showToast === 'function') {
+                  showToast('🔄 Update available! Refresh to update.', 'info');
+                }
+              }
+            });
+          });
+        })
+        .catch((error) => {
+          console.error('[PWA] Service Worker registration failed:', error);
+        });
+    });
+  }
+</script>
+  <div class="app-container">
+    <div id="installBanner" class="install-banner" style="display:none;">
+      <div class="install-content">
+        <div class="install-text">
+          <strong>📊 Install Pro Lot Calculator</strong>
+          <span>Add to home screen for quick access</span>
+        </div>
+        <button id="installBtn" class="install-action">Install</button>
+        <button id="closeBannerBtn" class="install-close">✕</button>
+      </div>
+    </div>
+
+    <div id="installGuideModal" class="install-guide-modal">
+      <div class="install-guide-content">
+        <h3><span>📱</span><span>Install Pro Lot Calculator</span></h3>
+        <div id="installSteps"></div>
+        <button class="close-guide-btn" onclick="closeInstallGuide()">Got it</button>
+      </div>
+    </div>
+
+    <nav class="top-nav">
+      <div class="nav-brand">
+        <span style="font-size:24px;">📊</span>
+        <span>Pro<span class="brand-highlight">Lot</span></span>
+      </div>
+      <div class="nav-actions">
+        <button id="navInstallBtn" class="install-btn-nav" style="display:none;">
+          <span>📲</span>
+          <span>Install App</span>
+        </button>
+        <button id="installHeaderBtn" class="icon-btn" style="display:none">📲</button>
+        <button class="icon-btn" onclick="showInstallGuide()">⋮</button>
+      </div>
+    </nav>
+
+    <main class="main-scroll">
+      <div class="hero-section">
+        <h1>Position Size <span class="gradient-text">Calculator</span></h1>
+        <p class="hero-subtitle">Precision lot sizing with real-time risk analysis</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-step">01</span>
+          <h3>Trade Parameters</h3>
+          <button id="resetBtn" class="btn-text">Reset All</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            <span>Account Currency</span>
+          </label>
+          <select id="accountCurrency" class="form-select">
+            <option value="USD">USD ($)</option>
+            <option value="EUR">EUR (€)</option>
+            <option value="GBP">GBP (£)</option>
+            <option value="JPY">JPY (¥)</option>
+            <option value="AUD">AUD (A$)</option>
+            <option value="CAD">CAD (C$)</option>
+            <option value="CHF">CHF (Fr)</option>
+            <option value="NZD">NZD (NZ$)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            <span>Account Balance</span>
+            <span class="label-hint">Enter your real balance</span>
+          </label>
+          <div class="input-wrapper">
+            <span class="input-currency" id="balanceCurrency">$</span>
+            <input type="number" id="balance" class="form-input" placeholder="0.00" step="100" value="10000">
+          </div>
+          <div class="quick-actions">
+            <button class="quick-btn" data-amount="1000">$1k</button>
+            <button class="quick-btn" data-amount="5000">$5k</button>
+            <button class="quick-btn" data-amount="10000">$10k</button>
+            <button class="quick-btn" data-amount="25000">$25k</button>
+            <button class="quick-btn" data-amount="50000">$50k</button>
+            <button class="quick-btn" data-amount="100000">$100k</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Risk Mode</label>
+          <div class="risk-mode-selector">
+            <button class="risk-mode-btn active" data-mode="percent">Percentage %</button>
+            <button class="risk-mode-btn" data-mode="fixed">Fixed Amount</button>
+          </div>
+        </div>
+
+        <div id="percentRiskSection">
+          <label class="form-label">Risk Per Trade (%)</label>
+          <div class="risk-selector">
+            <button class="risk-preset" data-risk="0.5">0.5%</button>
+            <button class="risk-preset active" data-risk="1">1%</button>
+            <button class="risk-preset" data-risk="1.5">1.5%</button>
+            <button class="risk-preset" data-risk="2">2%</button>
+            <button class="risk-preset" data-risk="3">3%</button>
+            <button class="risk-preset" data-risk="5">5%</button>
+            <button class="risk-preset" data-risk="custom">Custom</button>
+          </div>
+          <div id="customPercentContainer" style="display:none; margin-top: 12px;">
+            <div class="input-wrapper">
+              <input type="number" id="customRiskPercent" class="form-input" step="0.1" placeholder="Custom %" value="1.5">
+              <span class="input-suffix">%</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="fixedRiskSection" style="display:none;">
+          <label class="form-label">Risk Amount</label>
+          <div class="input-wrapper">
+            <span class="input-prefix" id="fixedRiskCurrency">$</span>
+            <input type="number" id="fixedRiskAmount" class="form-input" step="10" placeholder="Amount to risk" value="100">
+          </div>
+          <div class="quick-actions">
+            <button class="quick-btn" data-fixed="50">$50</button>
+            <button class="quick-btn" data-fixed="100">$100</button>
+            <button class="quick-btn" data-fixed="250">$250</button>
+            <button class="quick-btn" data-fixed="500">$500</button>
+            <button class="quick-btn" data-fixed="1000">$1,000</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">
+            <span>Instrument</span>
+            <span class="label-hint">100+ Instruments</span>
+          </label>
+          <select id="pair" class="form-select">
+            <!-- Major FX -->
+            <optgroup label="── MAJOR FX ──">
+              <option value="EURUSD">EUR/USD</option><option value="GBPUSD">GBP/USD</option>
+              <option value="USDJPY">USD/JPY</option><option value="USDCHF">USD/CHF</option>
+              <option value="USDCAD">USD/CAD</option><option value="AUDUSD">AUD/USD</option>
+              <option value="NZDUSD">NZD/USD</option>
+            </optgroup>
+            <!-- Minor FX -->
+            <optgroup label="── MINOR FX ──">
+              <option value="EURGBP">EUR/GBP</option><option value="EURJPY">EUR/JPY</option>
+              <option value="GBPJPY">GBP/JPY</option><option value="AUDJPY">AUD/JPY</option>
+              <option value="CADJPY">CAD/JPY</option><option value="CHFJPY">CHF/JPY</option>
+              <option value="EURAUD">EUR/AUD</option><option value="EURCAD">EUR/CAD</option>
+              <option value="GBPAUD">GBP/AUD</option><option value="GBPCAD">GBP/CAD</option>
+              <option value="AUDCAD">AUD/CAD</option><option value="NZDJPY">NZD/JPY</option>
+              <option value="EURNZD">EUR/NZD</option><option value="GBPNZD">GBP/NZD</option>
+              <option value="AUDNZD">AUD/NZD</option>
+            </optgroup>
+            <!-- Exotic FX -->
+            <optgroup label="── EXOTIC FX ──">
+              <option value="USDTRY">USD/TRY</option><option value="USDZAR">USD/ZAR</option>
+              <option value="USDMXN">USD/MXN</option><option value="USDSGD">USD/SGD</option>
+              <option value="USDHKD">USD/HKD</option><option value="USDNOK">USD/NOK</option>
+              <option value="USDSEK">USD/SEK</option><option value="USDDKK">USD/DKK</option>
+              <option value="USDPLN">USD/PLN</option><option value="USDCZK">USD/CZK</option>
+              <option value="USDHUF">USD/HUF</option><option value="USDILS">USD/ILS</option>
+              <option value="USDRUB">USD/RUB</option><option value="USDINR">USD/INR</option>
+              <option value="USDCNH">USD/CNH</option><option value="USDTHB">USD/THB</option>
+            </optgroup>
+            <!-- Metals -->
+            <optgroup label="── PRECIOUS METALS ──">
+              <option value="XAUUSD">XAU/USD (Gold)</option>
+              <option value="XAGUSD">XAG/USD (Silver)</option>
+              <option value="XPTUSD">XPT/USD (Platinum)</option>
+              <option value="XPDUSD">XPD/USD (Palladium)</option>
+            </optgroup>
+            <!-- Energy -->
+            <optgroup label="── ENERGY ──">
+              <option value="USOIL">US Crude Oil (WTI)</option>
+              <option value="UKOIL">UK Crude Oil (Brent)</option>
+              <option value="NATGAS">Natural Gas</option>
+            </optgroup>
+            <!-- Indices -->
+            <optgroup label="── INDICES ──">
+              <option value="US30">US30 (Dow Jones)</option>
+              <option value="US500">US500 (S&P 500)</option>
+              <option value="USTEC">USTEC (Nasdaq 100)</option>
+              <option value="US2000">US2000 (Russell 2000)</option>
+              <option value="VIX">VIX (Volatility Index)</option>
+              <option value="UK100">UK100 (FTSE 100)</option>
+              <option value="GER40">GER40 (DAX 40)</option>
+              <option value="FRA40">FRA40 (CAC 40)</option>
+              <option value="ESP35">ESP35 (IBEX 35)</option>
+              <option value="ITA40">ITA40 (FTSE MIB)</option>
+              <option value="NED25">NED25 (AEX)</option>
+              <option value="SUI20">SUI20 (SMI)</option>
+              <option value="JPN225">JPN225 (Nikkei 225)</option>
+              <option value="HK50">HK50 (Hang Seng)</option>
+              <option value="CHN50">CHN50 (China A50)</option>
+              <option value="AUS200">AUS200 (ASX 200)</option>
+              <option value="IND50">IND50 (Nifty 50)</option>
+            </optgroup>
+            <!-- Crypto -->
+            <optgroup label="── CRYPTO ──">
+              <option value="BTCUSD">BTC/USD (Bitcoin)</option>
+              <option value="ETHUSD">ETH/USD (Ethereum)</option>
+              <option value="LTCUSD">LTC/USD (Litecoin)</option>
+              <option value="XRPUSD">XRP/USD (Ripple)</option>
+              <option value="BCHUSD">BCH/USD (Bitcoin Cash)</option>
+              <option value="SOLUSD">SOL/USD (Solana)</option>
+              <option value="ADAUSD">ADA/USD (Cardano)</option>
+            </optgroup>
+            <!-- Shares/Stocks -->
+            <optgroup label="── POPULAR STOCKS ──">
+              <option value="AAPL">AAPL (Apple)</option>
+              <option value="MSFT">MSFT (Microsoft)</option>
+              <option value="GOOGL">GOOGL (Google)</option>
+              <option value="AMZN">AMZN (Amazon)</option>
+              <option value="META">META (Meta)</option>
+              <option value="TSLA">TSLA (Tesla)</option>
+              <option value="NVDA">NVDA (NVIDIA)</option>
+              <option value="NFLX">NFLX (Netflix)</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Entry Price</label>
+            <input type="number" id="entry" class="form-input" step="any" placeholder="e.g., 1.09500">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Stop Loss Price</label>
+            <input type="number" id="sl" class="form-input" step="any" placeholder="e.g., 1.09200">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Take Profit <span class="optional">(Optional)</span></label>
+          <input type="number" id="tp" class="form-input" step="any" placeholder="e.g., 1.10200">
+        </div>
+
+        <div class="button-group">
+          <button class="btn-primary" id="calcBtn">
+            <span>Calculate Position</span>
+            <span>→</span>
+          </button>
+          <button id="clearFormBtn" class="btn-secondary btn-clear">Clear Form</button>
+        </div>
+      </div>
+
+      <div id="resultsSection" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <span class="card-step">02</span>
+            <h3>Position Analysis</h3>
+            <span class="card-step" style="background:rgba(16,185,129,0.2);color:#10B981;">Live</span>
+          </div>
+
+          <div class="results-grid">
+            <div class="result-item">
+              <span class="result-label">Recommended Lots</span>
+              <span class="result-value" id="lotSizeVal">0.00</span>
+              <span class="result-sub">Standard Lots</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Risk Amount</span>
+              <span class="result-value" id="riskAmountVal">$0.00</span>
+              <span class="result-sub">Capital at Risk</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Stop Distance</span>
+              <span class="result-value" id="slPipsVal">0.0</span>
+              <span class="result-sub">Pips / Points</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Take Profit</span>
+              <span class="result-value" id="tpPipsVal">—</span>
+              <span class="result-sub">Pips / Points</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Potential Reward</span>
+              <span class="result-value" id="rewardVal">$0.00</span>
+              <span class="result-sub">If TP is Hit</span>
+            </div>
+            <div class="result-item">
+              <span class="result-label">Risk:Reward</span>
+              <span class="result-value" id="rrVal">—</span>
+              <span class="result-sub">Ratio</span>
+            </div>
+          </div>
+
+          <div id="analysisContainer" class="analysis-container"></div>
+          
+          <div class="action-buttons">
+            <button class="btn-secondary" id="saveTradeBtn">💾 Save to Journal</button>
+            <button class="btn-whatsapp" id="askExpertBtn">📱 Consult Expert</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <span class="card-step">03</span>
+          <h3>Trade Journal</h3>
+          <button id="clearAllBtn" class="btn-text">Clear all</button>
+        </div>
+        <div id="journalList" class="journal-list">
+          <div class="empty-journal">
+            <div style="font-size:40px; margin-bottom:8px;">📭</div>
+            <p>No trades recorded</p>
+            <span>Save your first trade above</span>
+          </div>
+        </div>
+      </div>
+
+      <footer class="footer">
+        <p class="risk-warning">
+          ⚠️ Trading leveraged products carries substantial risk. This tool provides educational analysis only.
+        </p>
+        <p class="copyright">© 2024 Pro Lot Calculator — Institutional Grade Analytics</p>
+      </footer>
+    </main>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+
+  <script>
+    // Toast function
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast toast-${type}`;
+      const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
+      toast.innerHTML = `<span>${icons[type] || 'ℹ️'}</span><span style="flex:1; font-size:13px;">${message}</span><button class="toast-close" onclick="this.parentElement.remove()">✕</button>`;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3000);
+    }
+
+    // Complete Instrument Database
+    const INSTRUMENTS = {
+      // Major FX
+      EURUSD: { pipSize: 0.0001, pipValueUSD: 10, name: "EUR/USD", lotSize: 100000 },
+      GBPUSD: { pipSize: 0.0001, pipValueUSD: 10, name: "GBP/USD", lotSize: 100000 },
+      USDJPY: { pipSize: 0.01, pipValueUSD: 8.85, name: "USD/JPY", lotSize: 100000 },
+      USDCHF: { pipSize: 0.0001, pipValueUSD: 10, name: "USD/CHF", lotSize: 100000 },
+      USDCAD: { pipSize: 0.0001, pipValueUSD: 10, name: "USD/CAD", lotSize: 100000 },
+      AUDUSD: { pipSize: 0.0001, pipValueUSD: 10, name: "AUD/USD", lotSize: 100000 },
+      NZDUSD: { pipSize: 0.0001, pipValueUSD: 10, name: "NZD/USD", lotSize: 100000 },
+      // Minor FX
+      EURGBP: { pipSize: 0.0001, pipValueUSD: 10, name: "EUR/GBP", lotSize: 100000 },
+      EURJPY: { pipSize: 0.01, pipValueUSD: 8.85, name: "EUR/JPY", lotSize: 100000 },
+      GBPJPY: { pipSize: 0.01, pipValueUSD: 8.85, name: "GBP/JPY", lotSize: 100000 },
+      AUDJPY: { pipSize: 0.01, pipValueUSD: 8.85, name: "AUD/JPY", lotSize: 100000 },
+      CADJPY: { pipSize: 0.01, pipValueUSD: 8.85, name: "CAD/JPY", lotSize: 100000 },
+      CHFJPY: { pipSize: 0.01, pipValueUSD: 8.85, name: "CHF/JPY", lotSize: 100000 },
+      EURAUD: { pipSize: 0.0001, pipValueUSD: 10, name: "EUR/AUD", lotSize: 100000 },
+      EURCAD: { pipSize: 0.0001, pipValueUSD: 10, name: "EUR/CAD", lotSize: 100000 },
+      GBPAUD: { pipSize: 0.0001, pipValueUSD: 10, name: "GBP/AUD", lotSize: 100000 },
+      GBPCAD: { pipSize: 0.0001, pipValueUSD: 10, name: "GBP/CAD", lotSize: 100000 },
+      AUDCAD: { pipSize: 0.0001, pipValueUSD: 10, name: "AUD/CAD", lotSize: 100000 },
+      NZDJPY: { pipSize: 0.01, pipValueUSD: 8.85, name: "NZD/JPY", lotSize: 100000 },
+      EURNZD: { pipSize: 0.0001, pipValueUSD: 10, name: "EUR/NZD", lotSize: 100000 },
+      GBPNZD: { pipSize: 0.0001, pipValueUSD: 10, name: "GBP/NZD", lotSize: 100000 },
+      AUDNZD: { pipSize: 0.0001, pipValueUSD: 10, name: "AUD/NZD", lotSize: 100000 },
+      // Exotic FX
+      USDTRY: { pipSize: 0.0001, pipValueUSD: 10, name: "USD/TRY", lotSize: 100000 },
+      USDZAR: { pipSize: 0.0001, pipValueUSD: 10, name: "USD/ZAR", lotSize: 100000 },
+      USDMXN: { pipSize: 0.0001, pipValueUSD: 10, name: "USD/MXN", lotSize: 100000 },
+      USDSGD: { pipSize: 0.0001, pipValueUSD: 10, name: "USD/SGD", lotSize: 100000 },
+      USDHKD: { pipSize: 0.0001, pipValueUSD: 10, name: "USD/HKD", lotSize: 100000 },
+      USDNOK: { pipSize: 0.0001, pipValueUSD: 10, name: "USD/NOK", lotSize: 100000 },
+      USDSEK: { pipSize: 0.0001, pipValueUSD: 10, name: "USD/SEK", lotSize: 100000 },
+      USDDKK: { pipSize: 0.0001, pipValueUSD: 10, name: "USD/DKK", lotSize: 100000 },
+      USDPLN: { pipSize: 0.0001, pipValueUSD: 10, name: "USD/PLN", lotSize: 100000 },
+      USDCZK: { pipSize: 0.0001, pipValueUSD: 10, name: "USD/CZK", lotSize: 100000 },
+      USDHUF: { pipSize: 0.01, pipValueUSD: 10, name: "USD/HUF", lotSize: 100000 },
+      USDILS: { pipSize: 0.0001, pipValueUSD: 10, name: "USD/ILS", lotSize: 100000 },
+      USDRUB: { pipSize: 0.0001, pipValueUSD: 10, name: "USD/RUB", lotSize: 100000 },
+      USDINR: { pipSize: 0.01, pipValueUSD: 10, name: "USD/INR", lotSize: 100000 },
+      USDCNH: { pipSize: 0.0001, pipValueUSD: 10, name: "USD/CNH", lotSize: 100000 },
+      USDTHB: { pipSize: 0.01, pipValueUSD: 10, name: "USD/THB", lotSize: 100000 },
+      // Metals
+      XAUUSD: { pipSize: 0.01, pipValueUSD: 10, name: "Gold", lotSize: 100 },
+      XAGUSD: { pipSize: 0.001, pipValueUSD: 50, name: "Silver", lotSize: 5000 },
+      XPTUSD: { pipSize: 0.01, pipValueUSD: 10, name: "Platinum", lotSize: 100 },
+      XPDUSD: { pipSize: 0.01, pipValueUSD: 10, name: "Palladium", lotSize: 100 },
+      // Energy
+      USOIL: { pipSize: 0.01, pipValueUSD: 10, name: "WTI Crude", lotSize: 1000 },
+      UKOIL: { pipSize: 0.01, pipValueUSD: 10, name: "Brent Crude", lotSize: 1000 },
+      NATGAS: { pipSize: 0.001, pipValueUSD: 10, name: "Natural Gas", lotSize: 10000 },
+      // Indices
+      US30: { pipSize: 1, pipValueUSD: 5, name: "Dow Jones", lotSize: 10 },
+      US500: { pipSize: 0.1, pipValueUSD: 50, name: "S&P 500", lotSize: 50 },
+      USTEC: { pipSize: 0.1, pipValueUSD: 20, name: "Nasdaq 100", lotSize: 20 },
+      US2000: { pipSize: 0.1, pipValueUSD: 10, name: "Russell 2000", lotSize: 50 },
+      VIX: { pipSize: 0.01, pipValueUSD: 10, name: "VIX", lotSize: 1000 },
+      UK100: { pipSize: 0.1, pipValueUSD: 10, name: "FTSE 100", lotSize: 10 },
+      GER40: { pipSize: 0.1, pipValueUSD: 25, name: "DAX 40", lotSize: 25 },
+      FRA40: { pipSize: 0.1, pipValueUSD: 10, name: "CAC 40", lotSize: 10 },
+      ESP35: { pipSize: 0.1, pipValueUSD: 10, name: "IBEX 35", lotSize: 10 },
+      ITA40: { pipSize: 0.1, pipValueUSD: 5, name: "FTSE MIB", lotSize: 10 },
+      NED25: { pipSize: 0.01, pipValueUSD: 5, name: "AEX", lotSize: 200 },
+      SUI20: { pipSize: 0.1, pipValueUSD: 10, name: "SMI", lotSize: 10 },
+      JPN225: { pipSize: 1, pipValueUSD: 5, name: "Nikkei 225", lotSize: 100 },
+      HK50: { pipSize: 0.1, pipValueUSD: 5, name: "Hang Seng", lotSize: 50 },
+      CHN50: { pipSize: 0.1, pipValueUSD: 10, name: "China A50", lotSize: 10 },
+      AUS200: { pipSize: 0.1, pipValueUSD: 25, name: "ASX 200", lotSize: 25 },
+      IND50: { pipSize: 0.1, pipValueUSD: 5, name: "Nifty 50", lotSize: 75 },
+      // Crypto
+      BTCUSD: { pipSize: 1, pipValueUSD: 1, name: "Bitcoin", lotSize: 1 },
+      ETHUSD: { pipSize: 0.1, pipValueUSD: 1, name: "Ethereum", lotSize: 1 },
+      LTCUSD: { pipSize: 0.01, pipValueUSD: 1, name: "Litecoin", lotSize: 10 },
+      XRPUSD: { pipSize: 0.0001, pipValueUSD: 1, name: "Ripple", lotSize: 10000 },
+      BCHUSD: { pipSize: 0.1, pipValueUSD: 1, name: "Bitcoin Cash", lotSize: 10 },
+      SOLUSD: { pipSize: 0.01, pipValueUSD: 1, name: "Solana", lotSize: 10 },
+      ADAUSD: { pipSize: 0.001, pipValueUSD: 1, name: "Cardano", lotSize: 1000 },
+      // Stocks
+      AAPL: { pipSize: 0.01, pipValueUSD: 1, name: "Apple", lotSize: 100 },
+      MSFT: { pipSize: 0.01, pipValueUSD: 1, name: "Microsoft", lotSize: 100 },
+      GOOGL: { pipSize: 0.01, pipValueUSD: 1, name: "Google", lotSize: 100 },
+      AMZN: { pipSize: 0.01, pipValueUSD: 1, name: "Amazon", lotSize: 100 },
+      META: { pipSize: 0.01, pipValueUSD: 1, name: "Meta", lotSize: 100 },
+      TSLA: { pipSize: 0.01, pipValueUSD: 1, name: "Tesla", lotSize: 100 },
+      NVDA: { pipSize: 0.01, pipValueUSD: 1, name: "NVIDIA", lotSize: 100 },
+      NFLX: { pipSize: 0.01, pipValueUSD: 1, name: "Netflix", lotSize: 100 }
+    };
+
+    // DOM Elements
+    const balanceInput = document.getElementById('balance');
+    const accountCurrency = document.getElementById('accountCurrency');
+    const pairSelect = document.getElementById('pair');
+    const entryInput = document.getElementById('entry');
+    const slInput = document.getElementById('sl');
+    const tpInput = document.getElementById('tp');
+    const calcBtn = document.getElementById('calcBtn');
+    const resultsSection = document.getElementById('resultsSection');
+    
+    let currentRiskPercent = 1;
+    let currentRiskMode = 'percent';
+    let currentFixedRisk = 100;
+    let currentTradeData = null;
+
+    // Currency symbol
+    function updateCurrencySymbol() {
+      const symbols = { USD: '$', EUR: '€', GBP: '£', JPY: '¥', AUD: 'A$', CAD: 'C$', CHF: 'Fr', NZD: 'NZ$' };
+      const sym = symbols[accountCurrency.value] || '$';
+      document.getElementById('balanceCurrency').textContent = sym;
+      document.getElementById('fixedRiskCurrency').textContent = sym;
+    }
+    accountCurrency.addEventListener('change', updateCurrencySymbol);
+    updateCurrencySymbol();
+
+    // Quick amount buttons
+    document.querySelectorAll('.quick-btn[data-amount]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        balanceInput.value = btn.dataset.amount;
+        showToast(`Balance set to $${parseInt(btn.dataset.amount).toLocaleString()}`, 'info');
+      });
+    });
+
+    // Fixed risk quick buttons
+    document.querySelectorAll('.quick-btn[data-fixed]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById('fixedRiskAmount').value = btn.dataset.fixed;
+        currentFixedRisk = parseFloat(btn.dataset.fixed);
+        showToast(`Risk amount set to $${parseInt(btn.dataset.fixed).toLocaleString()}`, 'info');
+      });
+    });
+
+    // Risk mode toggle
+    document.querySelectorAll('.risk-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.risk-mode-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentRiskMode = btn.dataset.mode;
+        
+        if (currentRiskMode === 'percent') {
+          document.getElementById('percentRiskSection').style.display = 'block';
+          document.getElementById('fixedRiskSection').style.display = 'none';
+        } else {
+          document.getElementById('percentRiskSection').style.display = 'none';
+          document.getElementById('fixedRiskSection').style.display = 'block';
+        }
+      });
+    });
+
+    // Risk presets
+    document.querySelectorAll('.risk-preset').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.risk-preset').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const customContainer = document.getElementById('customPercentContainer');
+        if (btn.dataset.risk === 'custom') {
+          customContainer.style.display = 'block';
+          currentRiskPercent = parseFloat(document.getElementById('customRiskPercent').value) || 1;
+        } else {
+          customContainer.style.display = 'none';
+          currentRiskPercent = parseFloat(btn.dataset.risk);
+          showToast(`Risk set to ${currentRiskPercent}%`, 'info');
+        }
+      });
+    });
+
+    document.getElementById('customRiskPercent')?.addEventListener('input', (e) => {
+      currentRiskPercent = parseFloat(e.target.value) || 1;
+    });
+
+    document.getElementById('fixedRiskAmount')?.addEventListener('input', (e) => {
+      currentFixedRisk = parseFloat(e.target.value) || 0;
+    });
+
+    // Calculate position
+    function calculatePosition() {
+      const balance = parseFloat(balanceInput.value);
+      if (isNaN(balance) || balance <= 0) {
+        showToast('Please enter a valid account balance', 'error');
+        return false;
+      }
+
+      const entry = parseFloat(entryInput.value);
+      const sl = parseFloat(slInput.value);
+      if (isNaN(entry) || isNaN(sl)) {
+        showToast('Please enter valid Entry and Stop Loss prices', 'error');
+        return false;
+      }
+      
+      if (entry === sl) {
+        showToast('Entry and Stop Loss cannot be the same', 'error');
+        return false;
+      }
+
+      const pair = pairSelect.value;
+      const instrument = INSTRUMENTS[pair];
+      if (!instrument) {
+        showToast('Instrument not recognized', 'error');
+        return false;
+      }
+
+      // Calculate risk amount based on mode
+      let riskAmount;
+      let riskPercentForDisplay;
+      
+      if (currentRiskMode === 'percent') {
+        riskAmount = balance * (currentRiskPercent / 100);
+        riskPercentForDisplay = currentRiskPercent;
+      } else {
+        riskAmount = currentFixedRisk;
+        if (riskAmount > balance) {
+          showToast('Risk amount cannot exceed account balance', 'error');
+          return false;
+        }
+        riskPercentForDisplay = (riskAmount / balance) * 100;
+      }
+
+      const slDistance = Math.abs(entry - sl);
+      const slPips = slDistance / instrument.pipSize;
+      
+      if (slPips <= 0) {
+        showToast('Invalid stop loss distance', 'error');
+        return false;
+      }
+
+      // Calculate lot size
+      const pipValuePerLot = instrument.pipValueUSD;
+      let lotSize = riskAmount / (slPips * pipValuePerLot);
+      
+      // Round to appropriate decimal places
+      if (lotSize < 0.01) lotSize = 0.01;
+      else if (lotSize < 0.1) lotSize = Math.ceil(lotSize * 100) / 100;
+      else lotSize = Math.round(lotSize * 100) / 100;
+      
+      lotSize = Math.max(0.01, Math.min(100, lotSize));
+
+      let tpPips = 0, reward = 0, rrRatio = 0;
+      const tp = parseFloat(tpInput.value);
+      if (!isNaN(tp) && tp > 0) {
+        tpPips = Math.abs(tp - entry) / instrument.pipSize;
+        reward = lotSize * tpPips * pipValuePerLot;
+        rrRatio = tpPips / slPips;
+      }
+
+      const currencySymbol = document.getElementById('balanceCurrency').textContent;
+      
+      // Update display
+      document.getElementById('lotSizeVal').textContent = lotSize.toFixed(2);
+      document.getElementById('riskAmountVal').textContent = `${currencySymbol}${riskAmount.toFixed(2)}`;
+      document.getElementById('slPipsVal').textContent = slPips.toFixed(1);
+      document.getElementById('tpPipsVal').textContent = tpPips > 0 ? tpPips.toFixed(1) : '—';
+      document.getElementById('rewardVal').textContent = reward > 0 ? `${currencySymbol}${reward.toFixed(2)}` : '—';
+      document.getElementById('rrVal').textContent = rrRatio > 0 ? `1:${rrRatio.toFixed(2)}` : '—';
+
+      // Calculate score
+      let score = 50;
+      if (riskPercentForDisplay <= 1) score += 25;
+      else if (riskPercentForDisplay <= 2) score += 15;
+      else if (riskPercentForDisplay <= 3) score += 5;
+      else score -= 15;
+      
+      if (rrRatio >= 3) score += 25;
+      else if (rrRatio >= 2) score += 15;
+      else if (rrRatio >= 1.5) score += 5;
+      else if (rrRatio > 0) score -= 10;
+      
+      if (slPips < 10 && slPips > 0) score -= 15;
+      else if (slPips > 100) score -= 5;
+      else score += 10;
+      
+      score = Math.min(100, Math.max(0, Math.round(score)));
+
+      let statusClass = 'score-risky', statusText = 'RISKY SETUP';
+      if (score >= 75) { statusClass = 'score-strong'; statusText = 'STRONG SETUP'; }
+      else if (score >= 55) { statusClass = 'score-good'; statusText = 'GOOD SETUP'; }
+
+      const analysisHtml = `
+        <div class="score-badge ${statusClass}">
+          <span>🏆 Trade Quality: ${score}%</span>
+          <span>${statusText}</span>
+        </div>
+        <div class="metric-row">${riskPercentForDisplay <= 1 ? '✅' : riskPercentForDisplay <= 2 ? '✔️' : '⚠️'} Risk: ${riskPercentForDisplay.toFixed(2)}% of capital (${currencySymbol}${riskAmount.toFixed(2)})</div>
+        ${rrRatio > 0 ? `<div class="metric-row">${rrRatio >= 2 ? '👍' : '⚠️'} Risk-to-Reward: 1:${rrRatio.toFixed(2)}</div>` : ''}
+        <div class="metric-row">${slPips < 10 ? '⚠️' : '✅'} Stop Loss Distance: ${slPips.toFixed(1)} pips/points</div>
+        <div class="metric-row">📊 Position Size: ${lotSize.toFixed(2)} lots (${(lotSize * instrument.lotSize).toLocaleString()} units)</div>
+      `;
+      
+      document.getElementById('analysisContainer').innerHTML = analysisHtml;
+      resultsSection.style.display = 'block';
+      resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+      currentTradeData = {
+        id: Date.now(),
+        timestamp: new Date().toLocaleString(),
+        pair: pair,
+        pairName: instrument.name,
+        lotSize: lotSize.toFixed(2),
+        riskAmount: riskAmount.toFixed(2),
+        riskPercent: riskPercentForDisplay.toFixed(2),
+        slPips: slPips.toFixed(1),
+        rrRatio: rrRatio > 0 ? rrRatio.toFixed(2) : 'N/A',
+        score: score,
+        currency: currencySymbol,
+        note: ''
+      };
+
+      showToast(`Position calculated: ${lotSize.toFixed(2)} lots`, 'success');
+      return true;
+    }
+
+    // Save trade
+    function saveTrade() {
+      if (!currentTradeData) {
+        showToast('Please calculate a trade first', 'warning');
+        return;
+      }
+      const history = JSON.parse(localStorage.getItem('pro_lot_history') || '[]');
+      history.unshift(currentTradeData);
+      localStorage.setItem('pro_lot_history', JSON.stringify(history.slice(0, 50))); // Keep last 50
+      renderJournal();
+      showToast('Trade saved to journal', 'success');
+    }
+
+    // Render journal
+    function renderJournal() {
+      const history = JSON.parse(localStorage.getItem('pro_lot_history') || '[]');
+      const container = document.getElementById('journalList');
+      
+      if (!history.length) {
+        container.innerHTML = `<div class="empty-journal"><div style="font-size:40px; margin-bottom:8px;">📭</div><p>No trades recorded</p><span>Save your first trade above</span></div>`;
+        return;
+      }
+      
+      let html = '';
+      history.forEach(trade => {
+        const pairDisplay = trade.pairName || trade.pair;
+        html += `
+          <div class="journal-entry" data-id="${trade.id}">
+            <div class="journal-header">
+              <span class="journal-pair">${pairDisplay}</span>
+              <span class="journal-date">${trade.timestamp}</span>
+              <button class="delete-entry" data-id="${trade.id}">Delete</button>
+            </div>
+            <div class="journal-details">
+              <span>Lot ${trade.lotSize}</span>
+              <span>Risk ${trade.currency || '$'}${trade.riskAmount} (${trade.riskPercent}%)</span>
+              <span>SL ${trade.slPips}p</span>
+              <span>RR ${trade.rrRatio !== 'N/A' ? '1:'+trade.rrRatio : 'N/A'}</span>
+              <span>Score ${trade.score}%</span>
+            </div>
+            <div class="journal-note" data-id="${trade.id}">📝 ${trade.note || 'Click to add trading notes...'}</div>
+          </div>
+        `;
+      });
+      
+      container.innerHTML = html;
+
+      container.querySelectorAll('.delete-entry').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const id = parseInt(btn.dataset.id);
+          let history = JSON.parse(localStorage.getItem('pro_lot_history') || '[]');
+          history = history.filter(t => t.id !== id);
+          localStorage.setItem('pro_lot_history', JSON.stringify(history));
+          renderJournal();
+          showToast('Trade deleted', 'info');
+        });
+      });
+
+      container.querySelectorAll('.journal-note').forEach(note => {
+        note.addEventListener('click', () => {
+          const id = parseInt(note.dataset.id);
+          let history = JSON.parse(localStorage.getItem('pro_lot_history') || '[]');
+          const trade = history.find(t => t.id === id);
+          const newNote = prompt('Add your trading notes:', trade.note || '');
+          if (newNote !== null) {
+            trade.note = newNote;
+            localStorage.setItem('pro_lot_history', JSON.stringify(history));
+            renderJournal();
+            showToast('Note saved', 'success');
+          }
+        });
+      });
+    }
+
+    // Clear form
+    function clearForm() {
+      entryInput.value = '';
+      slInput.value = '';
+      tpInput.value = '';
+      resultsSection.style.display = 'none';
+      currentTradeData = null;
+      showToast('Form cleared', 'info');
+    }
+
+    // Reset all
+    function resetAll() {
+      if (confirm('⚠️ Reset all data? This will clear the form AND all trade history.')) {
+        clearForm();
+        balanceInput.value = '10000';
+        localStorage.removeItem('pro_lot_history');
+        renderJournal();
+        document.querySelector('.risk-preset[data-risk="1"]').click();
+        document.querySelector('.risk-mode-btn[data-mode="percent"]').click();
+        showToast('All data reset successfully', 'success');
+      }
+    }
+
+    // WhatsApp expert
+    function askExpert() {
+      if (!currentTradeData) {
+        showToast('Please calculate a trade first', 'warning');
+        return;
+      }
+      const d = currentTradeData;
+      const message = `📊 *TRADE CONSULTATION* 📊%0A%0A🔹 *Instrument:* ${d.pairName || d.pair}%0A🔹 *Position:* ${d.lotSize} lots%0A🔹 *Risk:* ${d.currency}${d.riskAmount} (${d.riskPercent}%)%0A🔹 *SL Distance:* ${d.slPips} pips%0A🔹 *Risk:Reward:* ${d.rrRatio !== 'N/A' ? '1:'+d.rrRatio : 'N/A'}%0A🔹 *Quality Score:* ${d.score}%%0A%0A_Requesting professional analysis._`;
+      window.open(`https://wa.me/233597148011?text=${encodeURIComponent(message)}`, '_blank');
+      showToast('Opening WhatsApp...', 'info');
+    }
+
+    // PWA Installation Logic
+    let deferredPrompt;
+    let isAppInstalled = false;
+
+    function checkAppInstalled() {
+      if (window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true) {
+        isAppInstalled = true;
+        updateInstallButtons();
+        return true;
+      }
+      return false;
+    }
+
+    function updateInstallButtons() {
+      const navInstallBtn = document.getElementById('navInstallBtn');
+      const installBanner = document.getElementById('installBanner');
+      
+      if (isAppInstalled) {
+        if (navInstallBtn) {
+          navInstallBtn.style.display = 'flex';
+          navInstallBtn.classList.add('installed');
+          navInstallBtn.innerHTML = '<span>✅</span><span>App Installed</span>';
+        }
+        if (installBanner) installBanner.style.display = 'none';
+      } else {
+        if (navInstallBtn) {
+          navInstallBtn.style.display = deferredPrompt ? 'flex' : 'none';
+        }
+        if (installBanner && deferredPrompt) installBanner.style.display = 'block';
+      }
+    }
+
+    async function installApp() {
+      if (isAppInstalled) {
+        showToast('App is already installed!', 'info');
+        return;
+      }
+      
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        
+        if (outcome === 'accepted') {
+          showToast('✅ Installing Pro Lot Calculator...', 'success');
+          isAppInstalled = true;
+          deferredPrompt = null;
+          updateInstallButtons();
+          document.getElementById('installBanner').style.display = 'none';
+        }
+      } else {
+        showInstallGuide();
+      }
+    }
+
+    function showInstallGuide() {
+      const modal = document.getElementById('installGuideModal');
+      const stepsDiv = document.getElementById('installSteps');
+      
+      const ua = navigator.userAgent.toLowerCase();
+      const isIOS = /iphone|ipad|ipod/.test(ua);
+      const isAndroid = /android/.test(ua);
+      const isChrome = /chrome/.test(ua);
+      
+      let steps = '';
+      if (isIOS) {
+        steps = `<div class="install-step"><div class="install-step-number">1</div><div class="install-step-text">Tap <strong>Share</strong> in Safari</div></div><div class="install-step"><div class="install-step-number">2</div><div class="install-step-text">Tap <strong>"Add to Home Screen"</strong></div></div><div class="install-step"><div class="install-step-number">3</div><div class="install-step-text">Tap <strong>Add</strong></div></div>`;
+      } else if (isAndroid && isChrome) {
+        steps = `<div class="install-step"><div class="install-step-number">1</div><div class="install-step-text">Tap <strong>⋮</strong> menu</div></div><div class="install-step"><div class="install-step-number">2</div><div class="install-step-text">Tap <strong>"Install app"</strong></div></div><div class="install-step"><div class="install-step-number">3</div><div class="install-step-text">Follow prompts</div></div>`;
+      } else {
+        steps = `<div class="install-step"><div class="install-step-number">1</div><div class="install-step-text">Click <strong>Install icon</strong> in address bar</div></div><div class="install-step"><div class="install-step-number">2</div><div class="install-step-text">Or use browser menu</div></div>`;
+      }
+      
+      stepsDiv.innerHTML = steps;
+      modal.style.display = 'flex';
+    }
+
+    window.closeInstallGuide = () => {
+      document.getElementById('installGuideModal').style.display = 'none';
+    };
+
+    window.showInstallGuide = showInstallGuide;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      if (!checkAppInstalled()) {
+        document.getElementById('installBanner').style.display = 'block';
+        document.getElementById('navInstallBtn').style.display = 'flex';
+        showToast('📲 App can be installed! Click "Install App"', 'info');
+      }
+    });
+
+    window.addEventListener('appinstalled', () => {
+      isAppInstalled = true;
+      deferredPrompt = null;
+      updateInstallButtons();
+      showToast('🎉 App installed successfully!', 'success');
+    });
+
+    // Event listeners
+    calcBtn.addEventListener('click', calculatePosition);
+    document.getElementById('saveTradeBtn').addEventListener('click', saveTrade);
+    document.getElementById('askExpertBtn').addEventListener('click', askExpert);
+    document.getElementById('clearAllBtn').addEventListener('click', () => {
+      if (confirm('Clear ALL trade history?')) {
+        localStorage.removeItem('pro_lot_history');
+        renderJournal();
+        showToast('All trade history cleared', 'warning');
+      }
+    });
+    document.getElementById('clearFormBtn').addEventListener('click', clearForm);
+    document.getElementById('resetBtn').addEventListener('click', resetAll);
+    
+    document.getElementById('installBtn')?.addEventListener('click', installApp);
+    document.getElementById('navInstallBtn')?.addEventListener('click', installApp);
+    document.getElementById('closeBannerBtn')?.addEventListener('click', () => {
+      document.getElementById('installBanner').style.display = 'none';
+    });
+
+    // Initialize
+    window.addEventListener('load', () => {
+      checkAppInstalled();
+      renderJournal();
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('/sw.js').catch(() => {});
+      }
+    });
+
+    // Close modal on outside click
+    document.addEventListener('click', (e) => {
+      const modal = document.getElementById('installGuideModal');
+      if (e.target === modal) closeInstallGuide();
+    });
+  </script>
+</body>
+</html>
